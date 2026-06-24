@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="修理受付">
+<title>修理受付</title>
+<style>
+:root{
+  --bg:#fff;--bg2:#f7f7f5;--bg3:#f0efe8;
+  --text:#1a1a1a;--text2:#555;--text3:#999;
+  --border:#e0e0d8;--border2:#c8c8c0;
+  --blue:#1a6fbf;--blue-bg:#eef5fc;--blue-bd:#b0cfee;
+  --green:#1a7a4a;--green-bg:#edf7f1;--green-bd:#9fd6b8;
+  --amber:#a06010;--amber-bg:#fdf3e0;--amber-bd:#f0c870;
+  --red:#c03030;--red-bg:#fdf0f0;--red-bd:#f0b0b0;
+  --purple:#6030a0;--purple-bg:#f3eefe;--purple-bd:#c8a8f0;
+  --radius:10px;--radius-sm:7px;
+  --font:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--font);background:var(--bg3);color:var(--text);min-height:100vh;padding-bottom:40px}
+/* NAV */
+.nav{display:-webkit-box;display:-webkit-flex;display:flex;background:var(--bg);border-bottom:.5px solid var(--border);position:sticky;top:0;z-index:100}
+.nav-btn{flex:1;padding:14px 8px 12px;font-size:13px;font-weight:500;color:var(--text3);background:none;border:none;cursor:pointer;border-bottom:2.5px solid transparent;font-family:var(--font);display:-webkit-box;display:-webkit-flex;display:flex;flex-direction:column;align-items:center;gap:4px}
+.nav-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.nav-btn svg{width:20px;height:20px}
+/* PAGE */
+.page{display:none;padding:14px 13px 0}
+.page.active{display:block}
+/* SECTION HEAD */
+.s-head{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.08em;text-transform:uppercase;margin:18px 0 7px;padding-left:2px}
+.s-head:first-child{margin-top:4px}
+/* CARDS */
+.card{background:var(--bg);border:.5px solid var(--border);border-radius:var(--radius);padding:13px 13px 10px;margin-bottom:9px}
+.card-staff{background:#fffdf4;border:.5px solid var(--amber-bd);border-radius:var(--radius);padding:13px 13px 10px;margin-bottom:9px}
+.card-staff input,.card-staff select,.card-staff textarea{background:#fff9eb}
+/* RECEIPT BAR */
+.receipt-bar{display:-webkit-box;display:-webkit-flex;display:flex;justify-content:space-between;align-items:flex-start;background:var(--bg);border:.5px solid var(--border);border-radius:var(--radius);padding:10px 13px;margin-bottom:9px;gap:8px}
+.receipt-label{font-size:11px;color:var(--text3);margin-bottom:2px}
+.receipt-num{font-size:14px;font-weight:600;color:var(--blue)}
+.receipt-dt{font-size:13px;font-weight:600;color:var(--text2)}
+/* FIELD */
+.field{margin-bottom:11px}
+.field:last-child{margin-bottom:0}
+.field>label{display:block;font-size:12px;color:var(--text2);margin-bottom:5px;font-weight:500}
+.req{color:var(--red);margin-left:2px}
+input[type=text],input[type=tel],input[type=email],input[type=number],input[type=date],select,textarea{
+  width:100%;font-family:var(--font);font-size:16px;color:var(--text);
+  background:var(--bg2);border:.5px solid var(--border2);border-radius:var(--radius-sm);
+  padding:10px 12px;appearance:none;-webkit-appearance:none;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);background:#fff}
+textarea{resize:vertical;min-height:70px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.sel-wrap{position:relative}
+.sel-wrap::after{content:'▾';position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none;font-size:13px}
+.sel-wrap select{padding-right:28px}
+/* RADIO */
+.radio-group{display:-webkit-box;display:-webkit-flex;display:flex;gap:6px;flex-wrap:wrap}
+.radio-opt{flex:1;min-width:70px}
+.radio-opt input{display:none}
+.radio-opt label{display:-webkit-box;display:-webkit-flex;display:flex;align-items:center;justify-content:center;padding:9px 4px;border:.5px solid var(--border2);border-radius:var(--radius-sm);cursor:pointer;font-size:13px;color:var(--text2);text-align:center;line-height:1.3}
+.radio-opt input:checked+label{border-color:var(--blue);background:var(--blue-bg);color:var(--blue);font-weight:500}
+#n-none:checked+label{border-color:var(--red-bd);background:var(--red-bg);color:var(--red);font-weight:500}
+#n-need:checked+label{border-color:var(--blue-bd);background:var(--blue-bg);color:var(--blue);font-weight:500}
+#v-new:checked+label{border-color:var(--green-bd);background:var(--green-bg);color:var(--green);font-weight:500}
+#v-ret:checked+label{border-color:var(--amber-bd);background:var(--amber-bg);color:var(--amber);font-weight:500}
+/* BRANDS */
+.brands{display:-webkit-box;display:-webkit-flex;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px}
+.brand-pill{padding:6px 11px;border:.5px solid var(--border2);border-radius:999px;font-size:13px;color:var(--text2);background:none;cursor:pointer;font-family:var(--font)}
+.brand-pill.active{border-color:var(--blue);background:var(--blue-bg);color:var(--blue);font-weight:500}
+/* CHIPS */
+.chips{display:-webkit-box;display:-webkit-flex;display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
+.chips label{display:-webkit-box;display:-webkit-flex;display:flex;align-items:center;gap:4px;padding:5px 9px;border:.5px solid var(--border);border-radius:999px;cursor:pointer;font-size:13px;color:var(--text2)}
+.chips input{width:15px;height:15px;}
+/* NOTES */
+.note{font-size:12px;padding:8px 10px;border-radius:var(--radius-sm);margin-top:6px;line-height:1.65}
+.note-warn{background:var(--amber-bg);color:var(--amber);border:.5px solid var(--amber-bd)}
+.note-info{background:var(--blue-bg);color:var(--blue);border:.5px solid var(--blue-bd)}
+.note-ok{background:var(--green-bg);color:var(--green);border:.5px solid var(--green-bd)}
+.note-red{background:var(--red-bg);color:var(--red);border:.5px solid var(--red-bd)}
+/* STAFF DIVIDER */
+.staff-divider{display:-webkit-box;display:-webkit-flex;display:flex;align-items:center;gap:8px;margin:16px 0 7px}
+.staff-divider::before,.staff-divider::after{content:'';flex:1;height:.5px;background:var(--amber-bd)}
+.staff-label{font-size:11px;font-weight:600;color:var(--amber);background:var(--amber-bg);padding:3px 12px;border-radius:999px;white-space:nowrap}
+/* REPAIR TABLE */
+.repair-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:7px}
+.repair-table th{background:var(--amber-bg);color:var(--amber);font-weight:600;padding:6px 7px;border:.5px solid var(--amber-bd);font-size:11px;text-align:left}
+.repair-table td{padding:5px 5px;border:.5px solid var(--amber-bd);vertical-align:middle}
+.repair-table td input{font-size:14px;padding:6px 7px;background:#fff9eb}
+.del-btn{width:30px;height:30px;background:none;border:.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;font-size:13px;color:var(--text3);display:-webkit-box;display:-webkit-flex;display:flex;align-items:center;justify-content:center;margin:auto}
+.add-btn{width:100%;padding:9px;border:.5px dashed var(--border2);border-radius:var(--radius-sm);background:none;font-size:13px;color:var(--text2);cursor:pointer;font-family:var(--font);margin-top:4px}
+.total-bar{display:-webkit-box;display:-webkit-flex;display:flex;align-items:center;justify-content:space-between;background:var(--amber-bg);border:.5px solid var(--amber-bd);border-radius:var(--radius-sm);padding:9px 12px;margin-top:5px}
+.total-label{font-size:13px;font-weight:600;color:var(--amber)}
+.total-amount{font-size:17px;font-weight:700;color:var(--amber)}
+/* PAYMENT STATUS */
+.pay-status-group{display:-webkit-box;display:-webkit-flex;display:flex;gap:6px;margin-bottom:9px}
+.pay-status-opt{flex:1}
+.pay-status-opt input{display:none}
+.pay-status-opt label{display:-webkit-box;display:-webkit-flex;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 4px;border:.5px solid var(--border2);border-radius:var(--radius-sm);cursor:pointer;font-size:12px;font-weight:500;color:var(--text2);text-align:center;line-height:1.3}
+.pay-status-opt label .icon{font-size:17px}
+#ps-unpaid:checked+label{border-color:var(--red-bd);background:var(--red-bg);color:var(--red);font-weight:600}
+#ps-deposit:checked+label{border-color:var(--amber-bd);background:var(--amber-bg);color:var(--amber);font-weight:600}
+#ps-paid:checked+label{border-color:var(--green-bd);background:var(--green-bg);color:var(--green);font-weight:600}
+/* PAYMENT METHOD */
+.pay-method-box{background:#fff9eb;border:.5px solid var(--amber-bd);border-radius:var(--radius-sm);padding:11px;margin-top:4px}
+.pay-method-label{font-size:11px;font-weight:600;color:var(--amber);margin-bottom:7px}
+.method-group{display:-webkit-box;display:-webkit-flex;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px}
+.method-opt input{display:none}
+.method-opt label{display:-webkit-box;display:-webkit-flex;display:flex;align-items:center;gap:4px;padding:6px 10px;border:.5px solid var(--amber-bd);border-radius:999px;cursor:pointer;font-size:13px;color:var(--amber);background:#fffdf4}
+.method-opt input:checked+label{background:var(--amber-bg);border-color:var(--amber);font-weight:600}
+.sub-method{display:none;padding:7px 9px;background:#fff8e8;border:.5px solid var(--amber-bd);border-radius:var(--radius-sm);margin-top:4px;flex-wrap:wrap;gap:6px}
+.sub-method.open{display:-webkit-box;display:-webkit-flex;display:flex}
+.sub-opt input{display:none}
+.sub-opt label{padding:5px 9px;border:.5px solid var(--amber-bd);border-radius:999px;cursor:pointer;font-size:12px;color:var(--amber);background:#fffdf4}
+.sub-opt input:checked+label{background:var(--amber-bg);font-weight:600;border-color:var(--amber)}
+.deposit-fields{display:-webkit-box;display:-webkit-flex;display:flex;gap:8px;margin-top:7px}
+.deposit-fields .field{flex:1;margin-bottom:0}
+.deposit-fields label{font-size:11px}
+/* STATUS COLORS */
+.sel-status{font-weight:600}
+.st-受付{background:#eef5fc!important;color:#1a6fbf!important;border-color:#b0cfee!important}
+.st-修理中{background:#fff0d0!important;color:#b07000!important;border-color:#e8c050!important}
+.st-完了待ち{background:#edf7f1!important;color:#1a7a4a!important;border-color:#9fd6b8!important}
+.st-お渡し済み{background:#f0f0f0!important;color:#666!important;border-color:#ccc!important}
+.st-修理不可{background:#fdf0f0!important;color:#c03030!important;border-color:#f0b0b0!important}
+.st-キャンセル{background:#f7f7f5!important;color:#999!important;border-color:#ddd!important}
+.st-部品発注前{background:#f3eefe!important;color:#6030a0!important;border-color:#c8a8f0!important}
+.st-部品入荷待ち{background:#fdf3e0!important;color:#a06010!important;border-color:#f0c870!important}
+/* CHECK TABLE */
+.check-btn{width:100%;padding:5px 2px;border-radius:var(--radius-sm);cursor:pointer;font-size:12px;font-family:var(--font);font-weight:700;-webkit-transition:all .15s;transition:all .15s;border:.5px solid #aaa;background:#f8f6f0;color:#aaa}
+/* CHK-ROW */
+.chk-row{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-align:start;-webkit-align-items:flex-start;align-items:flex-start;gap:8px;margin-bottom:7px;border:.5px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;background:var(--bg2);-webkit-transition:background .15s,border-color .15s;-webkit-transition:background .15s,border-color .15s;transition:background .15s,border-color .15s}
+.chk-row.checked{background:var(--blue-bg);border-color:var(--blue-bd)}
+.chk-row input[type=checkbox]{width:18px;height:18px;-webkit-flex-shrink:0;flex-shrink:0;margin-top:2px}
+.chk-row label{font-size:13px;color:var(--text);line-height:1.6;cursor:pointer}
+.chk-row.checked label{color:var(--blue)}
+/* OPT BTN */
+.opt-row{display:-webkit-box;display:-webkit-flex;display:flex;gap:6px;margin-top:5px}
+.opt-btn{flex:1}
+.opt-btn input{display:none}
+.opt-btn label{display:-webkit-box;display:-webkit-flex;display:flex;align-items:center;justify-content:center;gap:4px;padding:8px;border:.5px solid var(--border2);border-radius:var(--radius-sm);cursor:pointer;font-size:13px;color:var(--text2)}
+.opt-btn input:checked+label{border-color:var(--blue);background:var(--blue-bg);color:var(--blue);font-weight:500}
+#opt-n:checked+label{border-color:var(--red-bd);background:var(--red-bg);color:var(--red);font-weight:500}
+/* SIG */
+.sig-row{display:-webkit-box;display:-webkit-flex;display:flex;gap:8px;margin-top:13px}
+.sig-field{flex:1}
+.sig-field label{display:block;font-size:11px;color:var(--text3);margin-bottom:4px;font-weight:500}
+/* BUTTONS */
+.submit-btn{width:100%;padding:13px;border:none;border-radius:var(--radius);background:var(--blue);color:#fff;font-size:16px;font-weight:600;cursor:pointer;font-family:var(--font);margin-top:11px;display:-webkit-box;display:-webkit-flex;display:flex;align-items:center;justify-content:center;gap:7px}
+.submit-btn:disabled{background:var(--border2);cursor:not-allowed}
+.reset-btn{width:100%;padding:10px;border:.5px solid var(--border2);border-radius:var(--radius);background:none;color:var(--text2);font-size:14px;cursor:pointer;font-family:var(--font);margin-top:7px}
+.toast{display:none;position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;font-weight:500;z-index:999;white-space:nowrap}
+/* TOS */
+.tos-header{background:var(--bg);border:.5px solid var(--border);border-radius:var(--radius);padding:13px;margin-bottom:9px}
+.tos-title{font-size:17px;font-weight:600;color:var(--text);margin-bottom:2px}
+.tos-meta{font-size:12px;color:var(--text3);margin-bottom:9px}
+.tos-intro{font-size:13px;color:var(--text2);line-height:1.75;padding-top:9px;border-top:.5px solid var(--border)}
+.art{background:var(--bg);border:.5px solid var(--border);border-radius:var(--radius);padding:12px 13px;margin-bottom:7px}
+.art-head{display:-webkit-box;display:-webkit-flex;display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.art-num{font-size:11px;font-weight:600;color:var(--text3);background:var(--bg2);padding:2px 8px;border-radius:999px}
+.art-title{font-size:14px;font-weight:600;color:var(--text)}
+.art-body{font-size:13px;color:var(--text2);line-height:1.8}
+.art-body p{margin-bottom:5px}
+.art-body p:last-child{margin-bottom:0}
+.art-body ul,.art-body ol{padding-left:1.2em;margin:4px 0}
+.art-body li{margin-bottom:3px}
+.agree-box{background:var(--bg);border:.5px solid var(--border);border-radius:var(--radius);padding:13px;margin-top:9px}
+.agree-title{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:11px}
+/* PRINT / PDF */
+#print-area{display:none}
+@media print{
+  .nav,.staff-divider,.reset-btn,.submit-btn,.add-btn,.del-btn,#page-reception,#page-terms{display:none!important}
+  #print-area{display:block!important}
+  body{background:#fff!important;padding:0!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.pdoc{font-family:var(--font);max-width:190mm;margin:0 auto;padding:8mm;color:#111;font-size:10pt;line-height:1.6}
+.pdoc-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1a6fbf;padding-bottom:3mm;margin-bottom:5mm}
+.pdoc-shop{font-size:15pt;font-weight:700;color:#1a6fbf}
+.pdoc-shop-sub{font-size:8pt;color:#666;margin-top:2px}
+.pdoc-title{text-align:right}
+.pdoc-title h1{font-size:17pt;font-weight:700;margin-bottom:2px}
+.pdoc-meta{font-size:8pt;color:#666}
+.pdoc-sec{margin-bottom:4mm}
+.pdoc-sec-title{font-size:9pt;font-weight:700;color:#fff;background:#1a6fbf;padding:3px 8px}
+.pdoc-table{width:100%;border-collapse:collapse}
+.pdoc-table td{font-size:9pt;padding:4px 8px;border:0.5px solid #d0d0c8;vertical-align:top}
+.pdoc-table td.l{font-weight:600;color:#444;width:30%;background:#f4f4f0}
+.pdoc-rtable th{background:#e8f2fc;color:#1a4a80;font-size:8.5pt;padding:4px 8px;border:0.5px solid #b0cfee;text-align:left}
+.pdoc-rtable td{font-size:9pt;padding:4px 8px;border:0.5px solid #d0d0c8}
+.pdoc-rtable td.price{text-align:right;font-weight:600}
+.pdoc-total td{font-weight:700;background:#e8f2fc!important;color:#1a4a80;font-size:10pt}
+.pdoc-discount td{color:#a06010;font-size:9pt}
+.pdoc-notice{border:0.5px solid #b0cfee;background:#f4f9fe;padding:4mm;margin-bottom:4mm;font-size:8pt;color:#444;line-height:1.7}
+.pdoc-sig{display:grid;grid-template-columns:1fr 1fr;gap:10mm;margin-top:6mm}
+.pdoc-sig-line{border-bottom:0.5px solid #aaa;height:9mm;margin-bottom:2mm}
+.pdoc-foot{border-top:0.5px solid #ccc;margin-top:5mm;padding-top:3mm;font-size:7.5pt;color:#888;text-align:center}
+.pdoc-2col{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-bottom:4mm}
+.pdoc-badge{display:inline-block;padding:2px 9px;border-radius:3px;font-size:8pt;font-weight:700}
+/* CUSTOMER LIST */
+.cust-card{background:var(--bg);border:.5px solid var(--border);border-radius:var(--radius);padding:11px 13px;margin-bottom:8px}
+.cust-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px}
+.cust-name{font-size:15px;font-weight:600;color:var(--text)}
+.cust-date{font-size:11px;color:var(--text3)}
+.cust-row{display:flex;font-size:12.5px;padding:3px 0;border-top:.5px solid var(--bg3)}
+.cust-row:first-of-type{border-top:none}
+.cust-row .k{color:var(--text3);width:88px;flex-shrink:0}
+.cust-row .v{color:var(--text2);flex:1;word-break:break-all}
+.cust-del{background:none;border:none;color:var(--text3);font-size:13px;cursor:pointer;padding:2px 6px;flex-shrink:0}
+.cust-status-pill{display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:999px}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showPage('reception')" id="tab-reception">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5"/></svg>受付票
+  </button>
+  <button class="nav-btn" onclick="showPage('terms')" id="tab-terms">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>利用規約
+  </button>
+  <button class="nav-btn" onclick="showPage('list')" id="tab-list">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h7"/></svg>お客様一覧
+  </button>
+</nav>
+
+<!-- ===== 受付票 ===== -->
+<div class="page active" id="page-reception">
+
+  <!-- 店舗名 -->
+  <div style="display:flex;align-items:center;gap:9px;padding:0 1px;margin-bottom:9px">
+    <div style="width:34px;height:34px;border-radius:var(--radius-sm);background:var(--blue-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+      <i class="ti ti-device-mobile" style="font-size:18px;color:var(--blue)" aria-hidden="true"></i>
+    </div>
+    <div>
+      <div style="font-size:16px;font-weight:600;color:var(--text)">修理のキクチ</div>
+      <div style="font-size:11px;color:var(--text3)">スマホ・PC修理受付システム</div>
+    </div>
+  </div>
+
+  <!-- 受付日時・番号 -->
+  <div class="receipt-bar">
+    <div>
+      <div class="receipt-label">受付日時</div>
+      <div class="receipt-dt" id="receipt-datetime">---</div>
+    </div>
+    <div style="text-align:right">
+      <div class="receipt-label">受付番号</div>
+      <div class="receipt-num" id="receipt-num">---</div>
+    </div>
+  </div>
+
+  <!-- お客様情報 -->
+  <div class="s-head">お客様情報</div>
+  <div class="card">
+    <div class="field">
+      <label>お名前（カタカナ）／ NAME <span class="req">*</span></label>
+      <input type="text" id="name-kana" placeholder="ヤマダ タロウ　/ YAMADA TARO">
+    </div>
+    <div class="field">
+      <label>住所 <span class="req">*</span></label>
+      <div style="display:flex;gap:7px;margin-bottom:7px">
+        <input type="text" id="postcode" placeholder="郵便番号（例 460-0002）" style="flex:1" oninput="this.value=this.value.replace(/[^0-9-]/g,'')">
+        <button onclick="fillAddress()" style="padding:0 13px;border:.5px solid var(--border2);border-radius:var(--radius-sm);background:none;font-size:13px;color:var(--text2);cursor:pointer;white-space:nowrap;font-family:var(--font)">検索</button>
+      </div>
+      <input type="text" id="address1" placeholder="都道府県・市区町村" style="margin-bottom:7px">
+      <input type="text" id="address2" placeholder="番地・建物名">
+    </div>
+    <div class="field">
+      <label>端末の電話番号 <span class="req">*</span></label>
+      <input type="tel" id="phone" placeholder="090-XXXX-XXXX" oninput="fmtPhone(this)">
+    </div>
+  </div>
+
+  <!-- 修理完了連絡 -->
+  <div class="s-head">修理完了連絡</div>
+  <div class="card">
+    <div class="field">
+      <label>連絡方法 <span class="req">*</span></label>
+      <div class="radio-group">
+        <div class="radio-opt"><input type="radio" name="notify" id="n-none" value="不要"><label for="n-none">不要</label></div>
+        <div class="radio-opt"><input type="radio" name="notify" id="n-need" value="必要"><label for="n-need">必要</label></div>
+      </div>
+    </div>
+    <div id="contact-expand" style="display:none">
+      <div class="field">
+        <label>電話番号</label>
+        <input type="tel" id="c-phone" placeholder="090-XXXX-XXXX" oninput="fmtPhone(this)">
+      </div>
+      <div class="field">
+        <label>LINE ID</label>
+        <input type="text" id="c-line" placeholder="LINE IDを入力">
+      </div>
+      <div class="field">
+        <label>メールアドレス</label>
+        <input type="email" id="c-email" placeholder="example@mail.com">
+      </div>
+    </div>
+  </div>
+
+  <!-- ご利用歴 -->
+  <div class="s-head">ご利用歴</div>
+  <div class="card">
+    <div class="field">
+      <label>ご来店歴 <span class="req">*</span></label>
+      <div class="radio-group">
+        <div class="radio-opt"><input type="radio" name="visit" id="v-new" value="初回"><label for="v-new">初めて</label></div>
+        <div class="radio-opt"><input type="radio" name="visit" id="v-ret" value="リピーター"><label for="v-ret">リピーター</label></div>
+      </div>
+    </div>
+    <div class="field" id="visit-count-wrap" style="display:none">
+      <label>来店回数</label>
+      <div class="sel-wrap">
+        <select id="visit-count">
+          <option value="">選択</option>
+          <option>2〜3回</option><option>4〜5回</option><option>6〜10回</option><option>11回以上</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>来店きっかけ</label>
+      <div class="sel-wrap">
+        <select id="referral">
+          <option value="">選択してください</option>
+          <option>Google検索</option><option>Googleマップ</option><option>知人・友人の紹介</option>
+          <option>SNS（Instagram / X など）</option><option>チラシ・看板</option><option>以前からご利用</option><option>その他</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- 端末・修理情報（お客様記入） -->
+  <div class="s-head">端末・修理情報</div>
+  <div class="card">
+    <div class="field">
+      <label>今回の端末　修理履歴</label>
+      <div class="radio-group">
+        <div class="radio-opt"><input type="radio" name="past-repair" id="pr-none" value="なし"><label for="pr-none">なし</label></div>
+        <div class="radio-opt"><input type="radio" name="past-repair" id="pr-shop" value="当店"><label for="pr-shop">当店</label></div>
+        <div class="radio-opt"><input type="radio" name="past-repair" id="pr-other" value="他店"><label for="pr-other">他店</label></div>
+        <div class="radio-opt"><input type="radio" name="past-repair" id="pr-maker" value="メーカー"><label for="pr-maker">メーカー</label></div>
+        <div class="radio-opt"><input type="radio" name="past-repair" id="pr-used" value="中古品"><label for="pr-used">中古品</label></div>
+        <div class="radio-opt"><input type="radio" name="past-repair" id="pr-unknown" value="不明"><label for="pr-unknown">不明</label></div>
+      </div>
+    </div>
+    <div class="field">
+      <label>端末パスワード（任意）</label>
+      <input type="text" id="device-pass" placeholder="作業上必要な場合のみ">
+      <div class="note note-info" style="margin-top:5px;font-size:11px">作業完了後に破棄します</div>
+    </div>
+  </div>
+
+  <div class="staff-divider"><span class="staff-label">スタッフ記入欄</span></div>
+
+  <!-- 端末詳細（スタッフ） -->
+  <div class="card-staff">
+    <div class="field">
+      <label>端末の種類 <span class="req">*</span></label>
+      <div class="sel-wrap">
+        <select id="device-type" onchange="onTypeChange()">
+          <option value="">選択してください</option>
+          <option>iPhone</option><option>Android</option><option>iPad</option>
+          <option>Androidタブレット</option><option>Mac</option><option>Windows PC</option>
+          <option>ゲーム機</option><option>Apple Watch</option><option>その他</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" id="sub-brand-field" style="display:none">
+      <label>メーカー</label>
+      <div class="brands" id="brand-btns"></div>
+    </div>
+    <div class="field" id="model-field">
+      <label>モデル名</label>
+      <div class="sel-wrap">
+        <select id="device-model" onchange="onModelChange()">
+          <option value="">先に種類を選択</option>
+        </select>
+      </div>
+      <input type="text" id="model-free" placeholder="モデル名を入力" style="display:none;margin-top:7px">
+    </div>
+    <div class="field">
+      <label>本体カラー</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="sel-wrap" style="flex:1">
+          <select id="body-color" onchange="updateColorDot(this)">
+            <option value="">選択してください</option>
+            <option value="ホワイト"       data-bg="#f0f0f0" data-bd="#ccc">ホワイト</option>
+            <option value="ブラック"       data-bg="#222222" data-bd="#222">ブラック</option>
+            <option value="グレー"         data-bg="#888888" data-bd="#888">グレー</option>
+            <option value="シルバー"       data-bg="#c8d0d8" data-bd="#aaa">シルバー</option>
+            <option value="ゴールド"       data-bg="#c8a830" data-bd="#b09020">ゴールド</option>
+            <option value="ローズゴールド" data-bg="#e0a898" data-bd="#c88878">ローズゴールド</option>
+            <option value="ピンク"         data-bg="#f090b0" data-bd="#d07090">ピンク</option>
+            <option value="レッド"         data-bg="#c03030" data-bd="#a02020">レッド</option>
+            <option value="オレンジ"       data-bg="#e07820" data-bd="#c06010">オレンジ</option>
+            <option value="イエロー"       data-bg="#d8c020" data-bd="#b0a010">イエロー</option>
+            <option value="グリーン"       data-bg="#3a8a50" data-bd="#2a6a40">グリーン</option>
+            <option value="ミントグリーン" data-bg="#7acca0" data-bd="#5aac80">ミントグリーン</option>
+            <option value="ティール"       data-bg="#2a9090" data-bd="#1a7070">ティール</option>
+            <option value="ブルー"         data-bg="#4a80c0" data-bd="#3060a0">ブルー</option>
+            <option value="スカイブルー"   data-bg="#70b8e0" data-bd="#5098c0">スカイブルー</option>
+            <option value="ネイビー"       data-bg="#203060" data-bd="#102040">ネイビー</option>
+            <option value="パープル"       data-bg="#7840b0" data-bd="#582090">パープル</option>
+            <option value="ラベンダー"     data-bg="#b898d8" data-bd="#9878b8">ラベンダー</option>
+            <option value="その他"         data-bg="#ddd"    data-bd="#aaa">その他</option>
+          </select>
+        </div>
+        <span id="color-dot" style="width:22px;height:22px;border-radius:50%;background:#eee;border:1px solid #ccc;flex-shrink:0;display:inline-block;transition:background .2s"></span>
+      </div>
+    </div>
+    <div class="field">
+      <label>症状・修理内容 <span class="req">*</span></label>
+      <div class="chips" id="symptom-chips"></div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <input type="text" id="symptom-other" placeholder="詳細を入力して確定ボタンを押す" style="flex:1"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();addSymptomText();}">
+        <button onclick="addSymptomText()" style="padding:9px 12px;border:.5px solid var(--blue-bd);border-radius:var(--radius-sm);background:var(--blue-bg);color:var(--blue);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font);white-space:nowrap;flex-shrink:0">確定</button>
+      </div>
+      <div id="symptom-text-list" style="margin-top:6px;display:flex;flex-direction:column;gap:4px"></div>
+    </div>
+    <div style="height:.5px;background:var(--amber-bd);margin:10px 0"></div>
+    <div class="grid2">
+      <div class="field">
+        <label>IMEI / シリアル番号</label>
+        <input type="text" id="imei" placeholder="例：123456789012345">
+      </div>
+      <div class="field">
+        <label>OS</label>
+        <div style="display:flex;gap:6px;align-items:center">
+          <div class="sel-wrap" style="flex:1.2">
+            <select id="os-type" onchange="updateOsPlaceholder()">
+              <option value="">選択</option>
+              <option>iOS</option><option>Android</option><option>HarmonyOS</option>
+              <option>Windows</option><option>macOS</option><option>Linux</option><option>ChromeOS</option>
+            </select>
+          </div>
+          <input type="text" id="os-ver" placeholder="Ver." style="flex:1">
+        </div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label>キャリア</label>
+        <div class="sel-wrap">
+          <select id="carrier">
+            <option value="">選択</option>
+            <option>docomo</option><option>au</option><option>SoftBank</option><option>楽天モバイル</option>
+            <option>UQ mobile</option><option>Y!mobile</option><option>IIJmio</option><option>mineo</option>
+            <option>格安SIM（その他）</option><option>SIMなし / Wi-Fiのみ</option><option>不明</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>ストレージ（空き / 最大）</label>
+        <div style="display:flex;gap:5px;align-items:center">
+          <input type="text" id="storage-free" placeholder="空き" style="flex:1">
+          <span style="color:var(--text3);font-size:13px;flex-shrink:0">/</span>
+          <input type="text" id="storage-max" placeholder="最大" style="flex:1">
+        </div>
+      </div>
+    </div>
+    <div class="note note-info" style="font-size:11px">📷 設定画面のスクリーンショットから目視確認して入力してください</div>
+  </div>
+
+  <!-- 備考・ステータス -->
+  <div class="card-staff">
+    <div class="field">
+      <label>備考・診断メモ</label>
+      <textarea id="notes" placeholder="特記事項・診断内容・お客様要望など"></textarea>
+    </div>
+    <div class="field">
+      <label>修理ステータス</label>
+      <div class="sel-wrap">
+        <select id="repair-status" onchange="updateStatusColor(this)" class="sel-status">
+          <option value="">選択してください</option>
+          <option>受付</option>
+          <option>修理中</option>
+          <option>完了・お渡し待ち</option>
+          <option>お渡し済み</option>
+          <option>修理不可</option>
+          <option>キャンセル</option>
+          <option>部品　発注前</option>
+          <option>部品　入荷待ち</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>受付スタッフ</label>
+      <input type="text" id="staff" placeholder="担当者名" style="max-width:160px">
+    </div>
+  </div>
+
+  <!-- 端末チェック -->
+  <div class="card-staff">
+    <div class="field">
+      <label>端末チェック</label>
+      <table style="width:100%;border-collapse:collapse;font-size:12px">
+        <thead>
+          <tr>
+            <th style="background:var(--amber-bg);color:var(--amber);font-weight:600;padding:6px 7px;border:.5px solid var(--amber-bd);font-size:11px;text-align:left">項目</th>
+            <th style="background:#e8f4e8;color:var(--green);font-weight:600;padding:6px 4px;border:.5px solid var(--green-bd);font-size:11px;text-align:center;width:80px">修理前</th>
+            <th style="background:#eef5fc;color:var(--blue);font-weight:600;padding:6px 4px;border:.5px solid var(--blue-bd);font-size:11px;text-align:center;width:80px">修理後</th>
+          </tr>
+        </thead>
+        <tbody id="check-rows"></tbody>
+      </table>
+      <button class="add-btn" onclick="addFreeCheckRow()" style="margin-top:6px">＋ チェック項目を追加</button>
+    </div>
+  </div>
+
+  <!-- 修理料金（最下部） -->
+  <div class="card-staff">
+    <div class="field">
+      <label>修理科目・料金</label>
+      <table class="repair-table">
+        <thead><tr><th>修理科目</th><th style="width:115px">金額（税込）</th><th style="width:34px"></th></tr></thead>
+        <tbody id="repair-rows"></tbody>
+      </table>
+      <button class="add-btn" onclick="addRepairRow()">＋ 修理科目を追加</button>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;background:#fff9eb;border:.5px solid var(--amber-bd);border-radius:var(--radius-sm)">
+        <label style="font-size:12px;color:var(--amber);font-weight:600;white-space:nowrap;margin:0">割引・値引き</label>
+        <div style="display:flex;align-items:center;gap:5px;flex:1">
+          <span style="font-size:13px;color:var(--amber)">－ ¥</span>
+          <input type="number" id="discount-amount" placeholder="0" min="0" step="100" oninput="calcTotal()" style="flex:1;text-align:right;font-size:15px;background:#fff9eb;border:.5px solid var(--amber-bd);border-radius:var(--radius-sm);padding:7px 10px">
+        </div>
+        <input type="text" id="discount-note" placeholder="割引理由（任意）" style="flex:1.5;font-size:13px;background:#fff9eb;border:.5px solid var(--amber-bd);border-radius:var(--radius-sm);padding:7px 10px">
+      </div>
+      <div class="total-bar" style="margin-top:6px">
+        <div>
+          <div style="font-size:11px;color:var(--amber);margin-bottom:2px" id="subtotal-label"></div>
+          <span class="total-label">合計金額（税込）</span>
+        </div>
+        <span class="total-amount" id="total-amount">¥ 0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 支払いステータス -->
+  <div class="card-staff">
+    <div class="field">
+      <label>支払いステータス</label>
+      <div class="pay-status-group">
+        <div class="pay-status-opt">
+          <input type="radio" name="pay-status" id="ps-unpaid" value="未納" onchange="onPayStatus()">
+          <label for="ps-unpaid"><span class="icon">⚠️</span>料金未納</label>
+        </div>
+        <div class="pay-status-opt">
+          <input type="radio" name="pay-status" id="ps-deposit" value="前金" onchange="onPayStatus()">
+          <label for="ps-deposit"><span class="icon">💰</span>前金</label>
+        </div>
+        <div class="pay-status-opt">
+          <input type="radio" name="pay-status" id="ps-paid" value="領収済" onchange="onPayStatus()">
+          <label for="ps-paid"><span class="icon">✅</span>領収済</label>
+        </div>
+      </div>
+      <div id="deposit-expand" style="display:none">
+        <div class="pay-method-box">
+          <div class="pay-method-label">前金の入金状況</div>
+          <div class="deposit-fields">
+            <div class="field">
+              <label>入金済み金額（円）</label>
+              <input type="number" id="deposit-paid" placeholder="0" min="0" step="100" oninput="calcDeposit()">
+            </div>
+            <div class="field">
+              <label>未入金残額（円）</label>
+              <input type="number" id="deposit-remain" placeholder="0" readonly style="background:#f0f0f0;color:var(--text3)">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="payment-method-expand" style="display:none">
+        <div class="pay-method-box">
+          <div class="pay-method-label">決済方法</div>
+          <div class="method-group">
+            <div class="method-opt"><input type="radio" name="pay-method" id="pm-cash" value="現金" onchange="onPayMethod()"><label for="pm-cash">💴 現金</label></div>
+            <div class="method-opt"><input type="radio" name="pay-method" id="pm-card" value="キャッシュカード" onchange="onPayMethod()"><label for="pm-card">💳 カード</label></div>
+            <div class="method-opt"><input type="radio" name="pay-method" id="pm-qr" value="QR決済" onchange="onPayMethod()"><label for="pm-qr">📲 QR決済</label></div>
+            <div class="method-opt"><input type="radio" name="pay-method" id="pm-ic" value="IC決済" onchange="onPayMethod()"><label for="pm-ic">📡 IC決済</label></div>
+          </div>
+          <div class="sub-method" id="sub-qr">
+            <div class="sub-opt"><input type="radio" name="qr-brand" id="qr-pp" value="PayPay"><label for="qr-pp">PayPay</label></div>
+            <div class="sub-opt"><input type="radio" name="qr-brand" id="qr-mp" value="メルペイ"><label for="qr-mp">メルペイ</label></div>
+            <div class="sub-opt"><input type="radio" name="qr-brand" id="qr-dp" value="d払い"><label for="qr-dp">d払い</label></div>
+            <div class="sub-opt"><input type="radio" name="qr-brand" id="qr-au" value="au PAY"><label for="qr-au">au PAY</label></div>
+            <div class="sub-opt"><input type="radio" name="qr-brand" id="qr-rp" value="楽天ペイ"><label for="qr-rp">楽天ペイ</label></div>
+            <div class="sub-opt"><input type="radio" name="qr-brand" id="qr-lp" value="LINE Pay"><label for="qr-lp">LINE Pay</label></div>
+            <div class="sub-opt"><input type="radio" name="qr-brand" id="qr-jc" value="J-Coin Pay"><label for="qr-jc">J-Coin</label></div>
+          </div>
+          <div class="sub-method" id="sub-ic">
+            <div class="sub-opt"><input type="radio" name="ic-brand" id="ic-qp" value="QUICPay"><label for="ic-qp">QUICPay</label></div>
+            <div class="sub-opt"><input type="radio" name="ic-brand" id="ic-id" value="iD"><label for="ic-id">iD</label></div>
+            <div class="sub-opt"><input type="radio" name="ic-brand" id="ic-su" value="Suica"><label for="ic-su">Suica</label></div>
+            <div class="sub-opt"><input type="radio" name="ic-brand" id="ic-ic" value="ICOCA"><label for="ic-ic">ICOCA</label></div>
+            <div class="sub-opt"><input type="radio" name="ic-brand" id="ic-ma" value="manaca"><label for="ic-ma">manaca</label></div>
+            <div class="sub-opt"><input type="radio" name="ic-brand" id="ic-nm" value="nanaco"><label for="ic-nm">nanaco</label></div>
+            <div class="sub-opt"><input type="radio" name="ic-brand" id="ic-wn" value="WAON"><label for="ic-wn">WAON</label></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="padding-bottom:20px">
+    <button class="submit-btn" onclick="submitReception()">受付票を確定する</button>
+    <button class="submit-btn" style="background:var(--green);margin-top:8px" onclick="issuePdf()">
+      📄 明細書をPDFで発行
+    </button>
+    <button class="reset-btn" onclick="resetForm()">リセット</button>
+  </div>
+
+</div><!-- /page-reception -->
+
+<!-- ===== 利用規約 ===== -->
+<div class="page" id="page-terms">
+  <div class="tos-header">
+    <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px">
+      <div style="width:34px;height:34px;border-radius:var(--radius-sm);background:var(--blue-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <i class="ti ti-device-mobile" style="font-size:18px;color:var(--blue)" aria-hidden="true"></i>
+      </div>
+      <div style="font-size:15px;font-weight:600;color:var(--text)">修理のキクチ</div>
+    </div>
+    <div class="tos-title">修理サービス利用規約</div>
+    <div class="tos-meta">修理のキクチ　制定：2025年1月　最終改定：2025年6月</div>
+    <div class="tos-intro">本規約は当店の修理サービスご利用条件を定めるものです。修理をご依頼いただいた時点で、本規約への同意とみなします。</div>
+  </div>
+  <div class="art"><div class="art-head"><span class="art-num">第 1 条</span><span class="art-title">修理作業と使用部品</span></div><div class="art-body"><p>ご依頼の箇所・症状のみ対応します。使用部品は新品互換品または新古品（取外品）です。純正品は原則使用しておりません。詳細はスタッフへお尋ねください。</p><p>分解により既存の<strong>防水・防塵性能は低下または消失</strong>します。</p><div class="note note-warn">分解・調査を伴うお見積もりには診断料・分解料が発生します。</div><div class="note note-info" style="margin-top:5px">過去の衝撃・経年劣化・製造上の瑕疵等により、通常の分解作業で潜在的な不具合が表面化する場合があります。この場合は別途お見積もりとなり、当店は責任を負いかねます。</div></div></div>
+  <div class="art"><div class="art-head"><span class="art-num">第 2 条</span><span class="art-title">修理保証</span></div><div class="art-body"><p>当店が交換した部品・施工箇所を保証対象とします。</p><div class="note note-info">保証期間は部品・機種により異なります。受付時にご案内します。</div><p style="margin-top:8px">以下は保証対象外です。</p><ul><li>再落下・水没・衝撃／他店・自己による分解</li><li>交換部品以外の箇所・消耗品の自然劣化</li><li>ソフトウェア・メーカーアップデートに起因する不具合</li><li>第1条の潜在的不具合の表面化、第3条のバッテリー改善体感差</li></ul></div></div>
+  <div class="art"><div class="art-head"><span class="art-num">第 3 条</span><span class="art-title">バッテリー交換</span></div><div class="art-body"><p>劣化バッテリーを新品に交換する作業です。交換後の電池持ち・発熱改善は端末状態・OS等の影響を受けるため<strong>改善効果を保証しません</strong>。</p><div class="note note-warn">部品・施工に不具合がない場合、電池持ちの体感差・発熱継続を理由とした返金・取消しはお受けできません。</div><div class="note note-ok" style="margin-top:5px">初期不良・施工不良が確認された場合は第2条の保証規定に基づき対応します。</div></div></div>
+  <div class="art"><div class="art-head"><span class="art-num">第 4 条</span><span class="art-title">データの取り扱い</span></div><div class="art-body"><div class="note note-red">修理前に必ずバックアップを行ってください。作業中のデータ消失・破損について当店は責任を負いません。</div><p style="margin-top:8px">修理目的以外での個人データのアクセス・複製は行いません。お預かりしたパスワードは作業完了後に破棄します。</p></div></div>
+  <div class="art"><div class="art-head"><span class="art-num">第 5 条</span><span class="art-title">個人情報の利用</span></div><div class="art-body"><p>お預かりした個人情報は①修理管理・完了連絡　②保証対応　③新サービス・キャンペーン等のご案内に使用します。</p><div class="note note-info">③の案内が不要な場合はいつでもスタッフへお申し出ください。即時停止します。第三者への提供は法令に基づく場合を除き行いません。</div></div></div>
+  <div class="art"><div class="art-head"><span class="art-num">第 6 条</span><span class="art-title">お預かりと引き渡し</span></div><div class="art-body"><p>修理中は適切に保管しますが、天災・盗難・火災等の不可抗力による損害は責任を負いかねます。完了連絡から<strong>30日以内</strong>にお引き取りください。</p><p>料金お支払いをもってお引き渡し完了とします。引き渡し後の依頼外の不具合は責任範囲外となります。</p></div></div>
+  <div class="art"><div class="art-head"><span class="art-num">第 7 条</span><span class="art-title">免責事項</span></div><div class="art-body"><ul><li>未申告の既存損傷・改造・修理歴に起因する場合</li><li>著しい経年劣化・基板等の修復不能な損傷</li><li>メーカー保護機構（Face ID紐付け・True Tone等）による機能制限</li><li>水没・腐食の進行による修理後の再発</li><li>第1条の潜在的不具合の表面化・第3条のバッテリー体感差</li></ul><div class="note note-warn">分解診断を行った場合、修理不可時も診断料・分解料が発生します。</div></div></div>
+  <div class="art"><div class="art-head"><span class="art-num">第 8 条</span><span class="art-title">規約の変更・準拠法</span></div><div class="art-body"><p>本規約は予告なく改定する場合があります。改定後のご利用は改定規約への同意とみなします。本規約は日本法に準拠し、当店所在地管轄裁判所を第一審の専属合意管轄裁判所とします。</p></div></div>
+
+  <div class="agree-box">
+    <div class="agree-title">お客様確認・同意</div>
+    <div class="chk-row"><input type="checkbox" id="tc1" onchange="chkTos();updateChkRow(this)"><label for="tc1">利用規約をすべて読み、同意します</label></div>
+    <div class="chk-row"><input type="checkbox" id="tc2" onchange="chkTos();updateChkRow(this)"><label for="tc2">修理前のバックアップは自己責任で完了（または不要と了承）しています</label></div>
+    <div class="chk-row"><input type="checkbox" id="tc3" onchange="chkTos();updateChkRow(this)"><label for="tc3">修理歴・改造・水没歴等を正確に申告しました</label></div>
+    <div class="chk-row"><input type="checkbox" id="tc4" onchange="chkTos();updateChkRow(this)"><label for="tc4">分解により潜在不具合が表面化する可能性と、別途お見積もりとなることを了承しました</label></div>
+    <div class="chk-row"><input type="checkbox" id="tc5" onchange="chkTos();updateChkRow(this)"><label for="tc5">バッテリー交換の改善効果は保証されず、体感差による返金・取消しに応じられないことに同意します</label></div>
+    <div style="margin-top:8px">
+      <div style="font-size:13px;color:var(--text);margin-bottom:6px">新サービス・キャンペーン等のご案内</div>
+      <div class="opt-row">
+        <div class="opt-btn"><input type="radio" name="opt" id="opt-y" value="希望する" checked><label for="opt-y">✓ 希望する</label></div>
+        <div class="opt-btn"><input type="radio" name="opt" id="opt-n" value="希望しない"><label for="opt-n">✕ 希望しない</label></div>
+      </div>
+    </div>
+    <div class="sig-row">
+      <div class="sig-field"><label>お客様署名</label><input type="text" id="tos-sig" placeholder="ヤマダ タロウ"></div>
+      <div class="sig-field" style="max-width:150px"><label>同意日</label><input type="date" id="tos-date"></div>
+    </div>
+    <button class="submit-btn" id="tos-btn" disabled onclick="submitTos()">上記に同意して修理を依頼する</button>
+  </div>
+  <div style="height:30px"></div>
+</div><!-- /page-terms -->
+
+<!-- ===== お客様一覧 ===== -->
+<div class="page" id="page-list">
+
+  <div style="display:flex;align-items:center;gap:9px;padding:0 1px;margin-bottom:9px">
+    <div style="width:34px;height:34px;border-radius:var(--radius-sm);background:var(--blue-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:17px">📋</div>
+    <div>
+      <div style="font-size:16px;font-weight:600;color:var(--text)">お客様一覧</div>
+      <div style="font-size:11px;color:var(--text3)" id="list-count">0件</div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:10px 12px">
+    <input type="text" id="list-search" placeholder="🔍 名前・電話番号・機種で検索" oninput="renderCustomerList()" style="margin-bottom:0">
+  </div>
+
+  <div style="margin:9px 0;display:flex;gap:6px">
+    <button class="reset-btn" style="margin-top:0;flex:1" onclick="exportCustomerListCsv()">📤 CSVで書き出す</button>
+    <button class="reset-btn" style="margin-top:0;flex:1;color:var(--red);border-color:var(--red-bd)" onclick="clearCustomerList()">🗑 全件削除</button>
+  </div>
+
+  <div id="customer-list-wrap"></div>
+
+  <div style="height:20px"></div>
+</div><!-- /page-list -->
+
+<div id="print-area"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== DATA ===== */
+const iPhoneModels=["iPhone 16 Pro Max","iPhone 16 Pro","iPhone 16 Plus","iPhone 16","iPhone 16e","iPhone 15 Pro Max","iPhone 15 Pro","iPhone 15 Plus","iPhone 15","iPhone 14 Pro Max","iPhone 14 Pro","iPhone 14 Plus","iPhone 14","iPhone 13 Pro Max","iPhone 13 Pro","iPhone 13","iPhone 13 mini","iPhone 12 Pro Max","iPhone 12 Pro","iPhone 12","iPhone 12 mini","iPhone 11 Pro Max","iPhone 11 Pro","iPhone 11","iPhone XS Max","iPhone XS","iPhone XR","iPhone X","iPhone SE（第3世代）","iPhone SE（第2世代）","iPhone SE（第1世代）","iPhone 8 Plus","iPhone 8","iPhone 7 Plus","iPhone 7","iPhone 6s Plus","iPhone 6s","iPhone 6 Plus","iPhone 6","iPhone 5s","iPhone 5","その他iPhone"];
+const androidBrands=["Galaxy","Google Pixel","Xperia","AQUOS","Redmi","HUAWEI","OPPO","ZTE","ASUS","その他"];
+const androidModels={"Galaxy":["Galaxy S25 Ultra","Galaxy S25+","Galaxy S25","Galaxy S24 Ultra","Galaxy S24+","Galaxy S24","Galaxy S23 Ultra","Galaxy S23","Galaxy A55","Galaxy A54","Galaxy A35","Galaxy A25","Galaxy Note20 Ultra","その他Galaxy"],"Google Pixel":["Pixel 9 Pro Fold","Pixel 9 Pro","Pixel 9","Pixel 8 Pro","Pixel 8","Pixel 8a","Pixel 7 Pro","Pixel 7","Pixel 7a","Pixel 6a","Pixel 6","Pixel 5","Pixel 4a","その他Pixel"],"Xperia":["Xperia 1 VI","Xperia 10 VI","Xperia 5 V","Xperia 1 V","Xperia 10 V","Xperia 1 IV","Xperia 10 IV","Xperia 1 III","Xperia 10 III","Xperia 1 II","Xperia 5 II","Xperia XZ3","Xperia XZ2","その他Xperia"],"AQUOS":["AQUOS sense9","AQUOS sense8","AQUOS sense7","AQUOS sense6","AQUOS wish4","AQUOS wish3","AQUOS R9","AQUOS R8","AQUOS R7","その他AQUOS"],"Redmi":["Redmi Note 13 Pro+","Redmi Note 13 Pro","Redmi Note 13","Redmi Note 12 Pro","Redmi Note 12","Redmi Note 11","Redmi 13C","Redmi 12","その他Redmi"],"HUAWEI":["HUAWEI Pura 70 Pro","HUAWEI P60 Pro","HUAWEI P50 Pro","HUAWEI P40 Pro","HUAWEI P30 Pro","HUAWEI Mate 60 Pro","HUAWEI nova 12","その他HUAWEI"],"OPPO":["OPPO Find X8 Pro","OPPO Reno12 Pro","OPPO Reno11","OPPO Reno10","OPPO Reno7 A","OPPO Reno5 A","OPPO A79","その他OPPO"],"ZTE":["ZTE Libero 5G IV","ZTE Libero 5G III","ZTE Blade V50","その他ZTE"],"ASUS":["ROG Phone 8 Pro","ROG Phone 8","ROG Phone 7","Zenfone 11 Ultra","Zenfone 10","Zenfone 9","その他ASUS"],"その他":["その他（自由記入）"]};
+const iPadModels=["iPad Pro 13インチ（M4）","iPad Pro 11インチ（M4）","iPad Pro 13インチ（M2）","iPad Pro 11インチ（M2）","iPad Air 13インチ（M2）","iPad Air 11インチ（M2）","iPad mini 7","iPad mini 6","iPad（第10世代）","iPad（第9世代）","iPad（第8世代）","その他iPad"];
+const tabletBrands=["ASUS","SONY","HUAWEI","Lenovo","Samsung","その他"];
+const tabletModels={"ASUS":["ASUS ZenPad 10","ASUS ZenPad 8","その他ASUS タブレット"],"SONY":["Xperia Z4 Tablet","Xperia Z2 Tablet","その他SONY タブレット"],"HUAWEI":["MatePad Pro 13.2","MatePad Pro 11","MatePad 11.5","MediaPad M6","MediaPad M5","その他HUAWEI タブレット"],"Lenovo":["Lenovo Tab P12 Pro","Lenovo Tab P11 Pro","Lenovo Tab P11","Lenovo Tab M10 Plus","Lenovo Tab M8","その他Lenovo タブレット"],"Samsung":["Galaxy Tab S9 Ultra","Galaxy Tab S9+","Galaxy Tab S9","Galaxy Tab S8 Ultra","Galaxy Tab S8+","Galaxy Tab A9+","Galaxy Tab A8","その他Galaxy Tab"],"その他":["その他（自由記入）"]};
+const macModels=["MacBook Air 15インチ（M3）","MacBook Air 13インチ（M3）","MacBook Air（M2）","MacBook Air（M1）","MacBook Air（Intel 2020）","MacBook Air（Intel 2019）","MacBook Pro 16インチ（M4 Pro/Max）","MacBook Pro 14インチ（M4 Pro/Max）","MacBook Pro 16インチ（M3）","MacBook Pro 14インチ（M3）","MacBook Pro 16インチ（M2）","MacBook Pro 14インチ（M2）","MacBook Pro 13インチ（M2）","MacBook Pro 13インチ（M1）","MacBook Pro 16インチ（Intel）","MacBook Pro 15インチ（Intel）","MacBook Pro 13インチ（Intel）","iMac 24インチ（M4）","iMac 24インチ（M3）","iMac 24インチ（M1）","iMac 27インチ（Intel）","Mac mini（M4）","Mac mini（M2）","Mac mini（M1）","Mac Studio（M4 Max）","Mac Pro","その他Mac"];
+const winBrands=["DELL","Lenovo","HP","Panasonic","NEC","富士通","ASUS","Microsoft","その他"];
+const winModels={"DELL":["XPS 13","XPS 15","XPS 17","Inspiron 13","Inspiron 15","Inspiron 16","Latitude 14","その他DELL"],"Lenovo":["ThinkPad X1 Carbon","ThinkPad X13","ThinkPad T14","ThinkPad E14","IdeaPad Slim 5","IdeaPad Slim 3","Legion 5","Legion 7","Yoga 9i","その他Lenovo"],"HP":["Spectre x360 14","Envy x360 13","Envy x360 15","Pavilion 15","ProBook 450","EliteBook 840","OMEN 16","その他HP"],"Panasonic":["Let's note CF-SV","Let's note CF-FV","Let's note CF-QV","Let's note CF-LV","その他Let's note"],"NEC":["LAVIE N13","LAVIE N15","LAVIE N16","LAVIE Pro Mobile","その他NEC"],"富士通":["FMV LIFEBOOK UH","FMV LIFEBOOK AH","FMV LIFEBOOK SH","その他富士通"],"ASUS":["ZenBook 14","ZenBook 15","VivoBook 15","ROG Zephyrus","ROG Strix","TUF Gaming","その他ASUS PC"],"Microsoft":["Surface Pro 11","Surface Pro 10","Surface Pro 9","Surface Laptop 6","Surface Laptop 5","Surface Go 3","その他Surface"],"その他":["その他（自由記入）"]};
+const gameModels=["Nintendo Switch 2","Nintendo Switch（有機EL）","Nintendo Switch","Nintendo Switch Lite","PlayStation 5","PlayStation 5 デジタル","PlayStation 4 Pro","PlayStation 4","PlayStation 3","PSP","PS Vita","Nintendo 3DS","Nintendo 2DS","その他ゲーム機"];
+const watchModels=["Apple Watch Ultra 2","Apple Watch Ultra","Apple Watch Series 10","Apple Watch Series 9","Apple Watch Series 8","Apple Watch Series 7","Apple Watch Series 6","Apple Watch SE（第2世代）","Apple Watch SE（第1世代）","Apple Watch Series 5","Apple Watch Series 4"];
+const symptoms={
+  "iPhone":["起動しない","ロゴループ","画面割れ・液晶不良","バッテリー交換","充電できない","カメラ不具合","スピーカー・マイク","水没","ボタン不良","Face ID / Touch ID","その他","基板修理"],
+  "Android":["起動しない","ロゴループ","画面割れ・液晶不良","バッテリー交換","充電できない","カメラ不具合","スピーカー不良","水没","指紋認証不良","その他","基板修理"],
+  "iPad":["起動しない","画面割れ","バッテリー交換","充電できない","カメラ不具合","ボタン不良","スピーカー不良","その他","基板修理"],
+  "Androidタブレット":["起動しない","画面割れ","バッテリー交換","充電できない","カメラ不具合","ボタン不良","その他"],
+  "Mac":["起動しない","ロゴループ","画面不良","キーボード・トラックパッド","バッテリー交換","SSD換装・データ復旧","ウイルス・動作遅延","ポート不良","その他","基板修理"],
+  "Windows PC":["起動しない","ロゴループ","画面不良","キーボード不良","バッテリー交換","SSD換装・データ復旧","ウイルス・動作遅延","充電できない","ポート不良","その他","基板修理"],
+  "ゲーム機":["コントローラー不良","電源が入らない","読み込みエラー","HDMI不良","ファン異常・過熱","液晶割れ","その他"],
+  "Apple Watch":["画面割れ","バッテリー交換","充電できない","ボタン不良","センサー不良","その他"],
+  "その他":["その他","基板修理"]
+};
+const STATUS_CLASS={"受付":"st-受付","修理中":"st-修理中","完了・お渡し待ち":"st-完了待ち","お渡し済み":"st-お渡し済み","修理不可":"st-修理不可","キャンセル":"st-キャンセル","部品　発注前":"st-部品発注前","部品　入荷待ち":"st-部品入荷待ち"};
+
+const CHECK_ITEMS=[
+  {l:'画面割れ'},{l:'液晶（ムラ・線）'},{l:'タッチ操作'},
+  {l:'フレーム歪み'},{l:'背面パネル'},{l:'落下痕'},{l:'外観・傷'},
+  {l:'充電'},{l:'バッテリー'},
+  {l:'カメラ（前面）'},{l:'カメラ（背面）'},
+  {l:'スピーカー'},{l:'マイク'},{l:'バイブレータ'},
+  {l:'近接センサー'},{l:'Face ID / Touch ID'},
+  {l:'音量ボタン'},{l:'電源ボタン'},{l:'その他ボタン'},
+  {l:'Wi-Fi / 通信'},{l:'SIMカード'},{l:'水没反応'},
+];
+const CYCLE=[
+  {v:'/',label:'／',color:'#aaa',bg:'#f8f6f0'},
+  {v:'○',label:'○',color:'#1a7a4a',bg:'#edf7f1'},
+  {v:'△',label:'△',color:'#a06010',bg:'#fdf3e0'},
+  {v:'✕',label:'✕',color:'#c03030',bg:'#fdf0f0'},
+];
+function cycleNext(v){const i=CYCLE.findIndex(c=>c.v===v);return CYCLE[(i+1)%CYCLE.length];}
+function applyBtn(btn,s){btn.textContent=s.label;btn.style.color=s.color;btn.style.background=s.bg;btn.style.border='.5px solid '+s.color;btn.style.fontWeight=s.v==='/'?'400':'700';btn.dataset.val=s.v;}
+function makeBtn(bg){
+  const btn=document.createElement('button');
+  btn.className='check-btn';
+  btn.style.background=bg;
+  btn.onclick=function(){applyBtn(this,cycleNext(this.dataset.val));};
+  applyBtn(btn,CYCLE[0]);
+  return btn;
+}
+function initCheckTable(){
+  const tb=document.getElementById('check-rows');tb.innerHTML='';
+  CHECK_ITEMS.forEach((item,i)=>addCheckRow(item.l,i));
+}
+function addCheckRow(label,i){
+  const tb=document.getElementById('check-rows');
+  const cnt=tb.querySelectorAll('tr').length;
+  const bg=cnt%2===0?'#fffdf4':'#fff9eb';
+  const tr=document.createElement('tr');
+  const isFree=!label;
+  // 項目名
+  const td0=document.createElement('td');
+  td0.style.cssText=`padding:5px 7px;border:.5px solid var(--amber-bd);background:${bg};font-size:12px`;
+  if(isFree){const inp=document.createElement('input');inp.type='text';inp.placeholder='項目名';inp.style.cssText='font-size:12px;padding:3px 5px;background:transparent;border:none;outline:none;width:100%;font-family:var(--font)';td0.appendChild(inp);}
+  else td0.textContent=label;
+  tr.appendChild(td0);
+  // 修理前・修理後
+  [0,1].forEach(()=>{
+    const td=document.createElement('td');
+    td.style.cssText=`padding:3px 4px;border:.5px solid var(--amber-bd);background:${bg};text-align:center`;
+    td.appendChild(makeBtn(bg));
+    tr.appendChild(td);
+  });
+  // フリー行：削除
+  if(isFree){const td=document.createElement('td');td.style.cssText=`padding:3px 4px;border:.5px solid var(--amber-bd);background:${bg};text-align:center;width:30px`;const db=document.createElement('button');db.className='del-btn';db.textContent='✕';db.onclick=()=>tr.remove();td.appendChild(db);tr.appendChild(td);}
+  tb.appendChild(tr);
+}
+function addFreeCheckRow(){addCheckRow('',null);}
+
+/* ===== NAV ===== */
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='list')renderCustomerList();
+}
+
+/* ===== DEVICE TYPE ===== */
+function onTypeChange(){
+  const t=document.getElementById('device-type').value;
+  document.getElementById('model-free').style.display='none';
+  const sel=document.getElementById('device-model');
+  sel.innerHTML='<option value="">選択してください</option>';
+  const bf=document.getElementById('sub-brand-field');
+  const btns=document.getElementById('brand-btns');btns.innerHTML='';
+  let hasBrands=false,models=[];
+  if(t==='iPhone'){models=iPhoneModels;}
+  else if(t==='Android'){hasBrands=true;androidBrands.forEach(b=>{const btn=document.createElement('button');btn.className='brand-pill';btn.textContent=b;btn.onclick=()=>selBrand(b,'android');btns.appendChild(btn);});}
+  else if(t==='iPad'){models=iPadModels;}
+  else if(t==='Androidタブレット'){hasBrands=true;tabletBrands.forEach(b=>{const btn=document.createElement('button');btn.className='brand-pill';btn.textContent=b;btn.onclick=()=>selBrand(b,'tablet');btns.appendChild(btn);});}
+  else if(t==='Mac'){models=macModels;}
+  else if(t==='Windows PC'){hasBrands=true;winBrands.forEach(b=>{const btn=document.createElement('button');btn.className='brand-pill';btn.textContent=b;btn.onclick=()=>selBrand(b,'win');btns.appendChild(btn);});}
+  else if(t==='ゲーム機'){models=gameModels;}
+  else if(t==='Apple Watch'){models=watchModels;}
+  else if(t==='その他'){sel.innerHTML='<option value="その他">その他</option>';document.getElementById('model-free').style.display='block';}
+  bf.style.display=hasBrands?'block':'none';
+  models.forEach(m=>{const o=document.createElement('option');o.textContent=m;sel.appendChild(o);});
+  updateSymptoms(t);
+}
+function selBrand(b,type){
+  document.querySelectorAll('.brand-pill').forEach(p=>p.classList.toggle('active',p.textContent===b));
+  const sel=document.getElementById('device-model');
+  sel.innerHTML='<option value="">モデルを選択</option>';
+  const map={android:androidModels,tablet:tabletModels,win:winModels};
+  const list=(map[type]&&map[type][b])||[];
+  list.forEach(m=>{const o=document.createElement('option');o.textContent=m;sel.appendChild(o);});
+  document.getElementById('model-free').style.display=b==='その他'?'block':'none';
+}
+function onModelChange(){
+  const v=document.getElementById('device-model').value;
+  if(v&&v.startsWith('その他'))document.getElementById('model-free').style.display='block';
+}
+function updateSymptoms(t){
+  const wrap=document.getElementById('symptom-chips');wrap.innerHTML='';
+  const list=symptoms[t]||symptoms['その他'];
+  list.forEach(s=>{wrap.innerHTML+=`<label><input type="checkbox" value="${s}"> ${s}</label>`;});
+}
+
+/* ===== UI HELPERS ===== */
+function updateColorDot(sel){
+  const o=sel.options[sel.selectedIndex];
+  const dot=document.getElementById('color-dot');
+  dot.style.background=o.dataset.bg||'#eee';
+  dot.style.borderColor=o.dataset.bd||'#ccc';
+}
+function updateOsPlaceholder(){
+  const ph={iOS:'例：18.2.1',Android:'例：14.0',HarmonyOS:'例：4.2',Windows:'例：11 24H2',macOS:'例：15.3',Linux:'例：Ubuntu 24.04',ChromeOS:'例：130'};
+  document.getElementById('os-ver').placeholder=ph[document.getElementById('os-type').value]||'Ver.';
+}
+function addSymptomText(){
+  const inp=document.getElementById('symptom-other');
+  const val=inp.value.trim();if(!val)return;
+  const list=document.getElementById('symptom-text-list');
+  const id='st-'+Date.now();
+  const div=document.createElement('div');div.id=id;
+  div.style.cssText='display:flex;align-items:center;gap:6px;background:var(--blue-bg);border:.5px solid var(--blue-bd);border-radius:var(--radius-sm);padding:6px 10px;font-size:13px;color:var(--blue)';
+  div.innerHTML=`<span style="flex:1">・${val}</span><button onclick="document.getElementById('${id}').remove()" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;padding:0 2px">✕</button>`;
+  list.appendChild(div);inp.value='';inp.focus();
+}
+function fmtPhone(el){let v=el.value.replace(/[^0-9]/g,'');if(v.length<=3)el.value=v;else if(v.length<=7)el.value=v.slice(0,3)+'-'+v.slice(3);else el.value=v.slice(0,3)+'-'+v.slice(3,7)+'-'+v.slice(7,11);}
+function fillAddress(){
+  const pc=document.getElementById('postcode').value.replace(/-/g,'');if(pc.length!==7)return;
+  fetch('https://zipcloud.ibsnet.co.jp/api/search?zipcode='+pc).then(r=>r.json()).then(d=>{if(d.results&&d.results[0]){const r=d.results[0];document.getElementById('address1').value=r.address1+r.address2+r.address3;}}).catch(()=>{});
+}
+
+/* ===== PAYMENT ===== */
+document.querySelectorAll('input[name="notify"]').forEach(r=>r.addEventListener('change',()=>{
+  document.getElementById('contact-expand').style.display=document.querySelector('input[name="notify"]:checked').value==='必要'?'block':'none';
+}));
+document.querySelectorAll('input[name="visit"]').forEach(r=>r.addEventListener('change',()=>{
+  document.getElementById('visit-count-wrap').style.display=document.querySelector('input[name="visit"]:checked').value==='リピーター'?'block':'none';
+}));
+function onPayStatus(){
+  const v=document.querySelector('input[name="pay-status"]:checked')?.value;
+  document.getElementById('deposit-expand').style.display=v==='前金'?'block':'none';
+  document.getElementById('payment-method-expand').style.display=(v==='領収済'||v==='前金')?'block':'none';
+}
+function onPayMethod(){
+  const v=document.querySelector('input[name="pay-method"]:checked')?.value;
+  document.getElementById('sub-qr').className='sub-method'+(v==='QR決済'?' open':'');
+  document.getElementById('sub-ic').className='sub-method'+(v==='IC決済'?' open':'');
+}
+function calcDeposit(){
+  const total=parseInt((document.getElementById('total-amount').textContent||'0').replace(/[^0-9]/g,''))||0;
+  const paid=parseInt(document.getElementById('deposit-paid').value)||0;
+  document.getElementById('deposit-remain').value=Math.max(0,total-paid)||0;
+}
+
+/* ===== REPAIR ROWS ===== */
+function addRepairRow(){
+  const tbody=document.getElementById('repair-rows');
+  const id='rr'+Date.now();
+  const tr=document.createElement('tr');tr.id=id;
+  tr.innerHTML=`<td><input type="text" placeholder="例：画面交換" oninput="calcTotal()"></td><td><input type="number" placeholder="0" min="0" step="100" oninput="calcTotal()" style="text-align:right"></td><td><button class="del-btn" onclick="document.getElementById('${id}').remove();calcTotal()">✕</button></td>`;
+  tbody.appendChild(tr);
+}
+function calcTotal(){
+  let sub=0;
+  document.querySelectorAll('#repair-rows tr').forEach(tr=>{sub+=parseInt(tr.querySelector('input[type=number]').value)||0;});
+  const disc=parseInt(document.getElementById('discount-amount')?.value)||0;
+  const total=Math.max(0,sub-disc);
+  const lbl=document.getElementById('subtotal-label');
+  if(disc>0&&lbl){lbl.textContent='小計 ¥'+sub.toLocaleString('ja-JP')+' － 割引 ¥'+disc.toLocaleString('ja-JP');}
+  else if(lbl){lbl.textContent='';}
+  document.getElementById('total-amount').textContent='¥ '+total.toLocaleString('ja-JP');
+  calcDeposit();
+}
+
+/* ===== STATUS ===== */
+function updateStatusColor(sel){
+  sel.className='sel-status '+(STATUS_CLASS[sel.value]||'');
+  if(['お渡し済み','キャンセル','修理不可'].includes(sel.value)){
+    const dp=document.getElementById('device-pass');
+    if(dp.value){dp.value='';showToast('🔐 端末パスコードを消去しました');}
+  }
+}
+
+/* ===== TOAST ===== */
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2500);}
+
+/* ===== SUBMIT / RESET ===== */
+function submitReception(){
+  const req=['name-kana','phone','address1'];
+  let ok=true;
+  req.forEach(id=>{const el=document.getElementById(id);if(!el.value.trim()){el.style.borderColor='var(--red)';ok=false;}else el.style.borderColor='';});
+  if(!ok){alert('必須項目（*）を入力してください');return;}
+  saveCustomerRecord();
+  showToast('✓ 受付票を記録しました');
+}
+function resetForm(){
+  if(!confirm('入力内容をリセットしますか？'))return;
+  document.querySelectorAll('#page-reception input:not([type=radio]):not([type=checkbox]),#page-reception select,#page-reception textarea').forEach(el=>el.value='');
+  document.querySelectorAll('#page-reception input[type=radio],#page-reception input[type=checkbox]').forEach(el=>el.checked=false);
+  document.getElementById('repair-rows').innerHTML='';
+  document.getElementById('total-amount').textContent='¥ 0';
+  const da=document.getElementById('discount-amount');if(da)da.value='';
+  const dn=document.getElementById('discount-note');if(dn)dn.value='';
+  const sl=document.getElementById('subtotal-label');if(sl)sl.textContent='';
+  document.getElementById('contact-expand').style.display='none';
+  document.getElementById('visit-count-wrap').style.display='none';
+  document.getElementById('sub-brand-field').style.display='none';
+  document.getElementById('brand-btns').innerHTML='';
+  document.getElementById('symptom-chips').innerHTML='';
+  document.getElementById('symptom-text-list').innerHTML='';
+  document.getElementById('model-free').style.display='none';
+  document.getElementById('device-model').innerHTML='<option value="">先に種類を選択</option>';
+  document.getElementById('deposit-expand').style.display='none';
+  document.getElementById('payment-method-expand').style.display='none';
+  document.getElementById('sub-qr').className='sub-method';
+  document.getElementById('sub-ic').className='sub-method';
+  const ss=document.getElementById('repair-status');ss.value='';ss.className='sel-status';
+  const dot=document.getElementById('color-dot');dot.style.background='#eee';dot.style.borderColor='#ccc';
+  genReceiptNum();addRepairRow();initCheckTable();
+}
+function updateChkRow(cb){
+  var row=cb.closest?cb.closest('.chk-row'):cb.parentNode;
+  if(!row&&cb.parentNode)row=cb.parentNode;
+  if(row){if(cb.checked)row.classList.add('checked');else row.classList.remove('checked');}
+}
+function chkTos(){
+  [1,2,3,4,5].forEach(function(n){
+    var cb=document.getElementById('tc'+n);
+    if(cb)updateChkRow(cb);
+  });
+  document.getElementById('tos-btn').disabled=![1,2,3,4,5].every(function(n){return document.getElementById('tc'+n).checked;});
+}
+function submitTos(){
+  const s=document.getElementById('tos-sig').value.trim(),d=document.getElementById('tos-date').value;
+  if(!s){alert('お客様署名を入力してください');return;}
+  if(!d){alert('同意日を選択してください');return;}
+  showToast('✓ 規約への同意を記録しました');
+}
+
+/* ===== INIT ===== */
+function genReceiptNum(){
+  const n=new Date();
+  const pad=v=>String(v).padStart(2,'0');
+  const d=n.getFullYear().toString().slice(2)+pad(n.getMonth()+1)+pad(n.getDate());
+  document.getElementById('receipt-num').textContent=d+'-'+Math.floor(Math.random()*900+100);
+  document.getElementById('receipt-datetime').textContent=n.getFullYear()+'年'+pad(n.getMonth()+1)+'月'+pad(n.getDate())+'日　'+pad(n.getHours())+':'+pad(n.getMinutes());
+}
+genReceiptNum();
+document.getElementById('tos-date').value=new Date().toISOString().split('T')[0];
+updateSymptoms('');
+addRepairRow();
+initCheckTable();
+
+/* ===== PDF発行 ===== */
+function issuePdf(){
+  var name=document.getElementById('name-kana').value||'―';
+  var addr1=document.getElementById('address1').value||'';
+  var addr2=document.getElementById('address2').value||'';
+  var phone=document.getElementById('phone').value||'―';
+  var devType=document.getElementById('device-type').value||'―';
+  var modelSel=document.getElementById('device-model').value;
+  var modelFree=document.getElementById('model-free').value;
+  var devModel=modelSel||modelFree||'―';
+  var colorSel=document.getElementById('body-color');
+  var color=colorSel?colorSel.value:'';
+  var receiptNum=document.getElementById('receipt-num').textContent;
+  var receiptDt=document.getElementById('receipt-datetime').textContent;
+  var today=new Date();
+  var pad=function(v){return String(v).padStart(2,'0');};
+  var issueDate=today.getFullYear()+'年'+pad(today.getMonth()+1)+'月'+pad(today.getDate())+'日';
+
+  var symChecks=[].slice.call(document.querySelectorAll('#symptom-chips input:checked')).map(function(c){return c.value;});
+  var symTexts=[].slice.call(document.querySelectorAll('#symptom-text-list span')).map(function(s){return s.textContent.replace(/^・/,'');});
+  var symptomsStr=symChecks.concat(symTexts).join('、')||'―';
+
+  var rows=[].slice.call(document.querySelectorAll('#repair-rows tr'));
+  var repairHtml='';
+  var subtotal=0;
+  rows.forEach(function(tr){
+    var inputs=tr.querySelectorAll('input');
+    var item=(inputs[0]&&inputs[0].value)||'―';
+    var price=parseInt(inputs[1]&&inputs[1].value)||0;
+    subtotal+=price;
+    repairHtml+='<tr><td>'+item+'</td><td class="price">¥ '+price.toLocaleString('ja-JP')+'</td></tr>';
+  });
+  if(!repairHtml) repairHtml='<tr><td>―</td><td class="price">―</td></tr>';
+
+  var discount=parseInt(document.getElementById('discount-amount').value)||0;
+  var discountNote=document.getElementById('discount-note').value;
+  var total=Math.max(0,subtotal-discount);
+  var discountHtml='';
+  if(discount>0){
+    discountHtml='<tr class="pdoc-discount"><td>割引・値引き'+(discountNote?'（'+discountNote+'）':'')+'</td><td class="price">－ ¥ '+discount.toLocaleString('ja-JP')+'</td></tr>';
+  }
+
+  var payStatusEl=document.querySelector('input[name="pay-status"]:checked');
+  var payStatus=payStatusEl?payStatusEl.value:'―';
+  var payMethodEl=document.querySelector('input[name="pay-method"]:checked');
+  var payMethod=payMethodEl?payMethodEl.value:'';
+  var qrBrand=document.querySelector('input[name="qr-brand"]:checked');
+  var icBrand=document.querySelector('input[name="ic-brand"]:checked');
+  var payDetail=payMethod+(qrBrand?'（'+qrBrand.value+'）':'')+(icBrand?'（'+icBrand.value+'）':'')||'―';
+
+  var repairStatus=document.getElementById('repair-status').value||'―';
+  var staff=document.getElementById('staff').value||'―';
+  var notes=document.getElementById('notes').value||'―';
+
+  var notifyEl=document.querySelector('input[name="notify"]:checked');
+  var notify=notifyEl?notifyEl.value:'―';
+  var cPhone=document.getElementById('c-phone').value;
+  var cLine=document.getElementById('c-line').value;
+  var cEmail=document.getElementById('c-email').value;
+  var contactParts=[];
+  if(cPhone)contactParts.push('TEL:'+cPhone);
+  if(cLine)contactParts.push('LINE:'+cLine);
+  if(cEmail)contactParts.push('Mail:'+cEmail);
+  var contactDetail=contactParts.join('　')||'―';
+
+  var badgeColor='#666';
+  if(payStatus==='領収済')badgeColor='#1a7a4a';
+  else if(payStatus==='前金')badgeColor='#a06010';
+  else if(payStatus==='未納')badgeColor='#c03030';
+
+  var html=''
+    +'<div class="pdoc">'
+    +'<div class="pdoc-head">'
+      +'<div><div class="pdoc-shop">修理のキクチ</div>'
+      +'<div class="pdoc-shop-sub">愛知県名古屋市千種区今池　今池ガスビル<br>ダイワンテレコム／パソコン修理テック　TEL：052-XXX-XXXX</div></div>'
+      +'<div class="pdoc-title"><h1>修 理 明 細 書</h1>'
+      +'<div class="pdoc-meta">発行日：'+issueDate+'<br>受付日時：'+receiptDt+'<br>受付番号：'+receiptNum+'</div></div>'
+    +'</div>'
+
+    +'<div class="pdoc-2col">'
+      +'<div><div class="pdoc-sec-title">お客様情報</div>'
+      +'<table class="pdoc-table">'
+        +'<tr><td class="l">お名前</td><td>'+name+'</td></tr>'
+        +'<tr><td class="l">住所</td><td>'+addr1+(addr2?'<br>'+addr2:'')+'</td></tr>'
+        +'<tr><td class="l">電話番号</td><td>'+phone+'</td></tr>'
+        +'<tr><td class="l">連絡方法</td><td>'+(notify==='必要'?contactDetail:notify)+'</td></tr>'
+      +'</table></div>'
+      +'<div><div class="pdoc-sec-title">端末情報</div>'
+      +'<table class="pdoc-table">'
+        +'<tr><td class="l">端末種類</td><td>'+devType+'</td></tr>'
+        +'<tr><td class="l">モデル名</td><td>'+devModel+(color?'（'+color+'）':'')+'</td></tr>'
+        +'<tr><td class="l">症状</td><td>'+symptomsStr+'</td></tr>'
+        +'<tr><td class="l">修理状況</td><td>'+repairStatus+'</td></tr>'
+      +'</table></div>'
+    +'</div>'
+
+    +'<div class="pdoc-sec"><div class="pdoc-sec-title">修理内容・料金明細</div>'
+    +'<table class="pdoc-table pdoc-rtable">'
+      +'<thead><tr><th>修理科目</th><th style="width:100px;text-align:right">金額（税込）</th></tr></thead>'
+      +'<tbody>'+repairHtml+discountHtml+'</tbody>'
+      +'<tfoot><tr class="pdoc-total"><td style="text-align:right">合計金額（税込）</td><td class="price" style="font-size:12pt">¥ '+total.toLocaleString('ja-JP')+'</td></tr></tfoot>'
+    +'</table></div>'
+
+    +'<div class="pdoc-2col">'
+      +'<div><div class="pdoc-sec-title">お支払い情報</div>'
+      +'<table class="pdoc-table">'
+        +'<tr><td class="l">支払状況</td><td><span class="pdoc-badge" style="background:'+badgeColor+'1a;color:'+badgeColor+'">'+payStatus+'</span></td></tr>'
+        +'<tr><td class="l">決済方法</td><td>'+payDetail+'</td></tr>'
+      +'</table></div>'
+      +'<div><div class="pdoc-sec-title">スタッフ記録</div>'
+      +'<table class="pdoc-table">'
+        +'<tr><td class="l">担当スタッフ</td><td>'+staff+'</td></tr>'
+        +'<tr><td class="l">備考</td><td style="white-space:pre-wrap">'+notes+'</td></tr>'
+      +'</table></div>'
+    +'</div>'
+
+    +'<div class="pdoc-notice">'
+      +'<strong>【修理に関する重要事項】</strong><br>'
+      +'・本書は修理完了時の作業内容および料金を証明するものです。保険請求・各種申請にご利用いただけます。<br>'
+      +'・修理保証期間は部品・機種により異なります。詳細はスタッフにご確認ください。<br>'
+      +'・データの消失・破損について当店は責任を負いません。修理前のバックアップを推奨します。<br>'
+      +'・分解に伴い既存の防水・防塵性能は低下または消失します。<br>'
+      +'・ご不明な点は店頭またはお電話にてお問い合わせください。'
+    +'</div>'
+
+    +'<div class="pdoc-sig">'
+      +'<div><div style="font-size:8pt;color:#666;margin-bottom:2mm">お客様署名（受領確認）</div><div class="pdoc-sig-line"></div></div>'
+      +'<div><div style="font-size:8pt;color:#666;margin-bottom:2mm">お受け取り日</div><div class="pdoc-sig-line"></div></div>'
+    +'</div>'
+
+    +'<div class="pdoc-foot">本明細書は修理サービスの証明書として発行されます。再発行はいたしかねますので大切に保管してください。<br>修理のキクチ　愛知県名古屋市千種区今池　TEL：052-XXX-XXXX</div>'
+    +'</div>';
+
+  document.getElementById('print-area').innerHTML=html;
+  setTimeout(function(){window.print();},150);
+}
+
+/* ===== お客様一覧（localStorage保存） ===== */
+const CUSTLIST_KEY='kikuchi_customer_list_v1';
+
+function loadCustomerList(){
+  try{
+    const raw=localStorage.getItem(CUSTLIST_KEY);
+    return raw?JSON.parse(raw):[];
+  }catch(e){return [];}
+}
+function saveCustomerListData(arr){
+  try{localStorage.setItem(CUSTLIST_KEY, JSON.stringify(arr));}catch(e){}
+}
+
+function saveCustomerRecord(){
+  const name=document.getElementById('name-kana').value.trim()||'―';
+  const addr1=document.getElementById('address1').value.trim();
+  const addr2=document.getElementById('address2').value.trim();
+  const address=(addr1+' '+addr2).trim()||'―';
+  const phone=document.getElementById('phone').value.trim()||'―';
+  const devType=document.getElementById('device-type').value||'―';
+  const modelSel=document.getElementById('device-model').value;
+  const modelFree=document.getElementById('model-free').value;
+  const devModel=(modelSel||modelFree||'―');
+  const deviceFull=(devType!=='―'?devType+' / ':'')+devModel;
+
+  const symChecks=[].slice.call(document.querySelectorAll('#symptom-chips input:checked')).map(c=>c.value);
+  const symTexts=[].slice.call(document.querySelectorAll('#symptom-text-list span')).map(s=>s.textContent.replace(/^・/,''));
+  const symptomsOther=document.getElementById('symptom-other').value.trim();
+  const symptomsList=symChecks.concat(symTexts);
+  if(symptomsOther)symptomsList.push(symptomsOther);
+  const symptomsStr=symptomsList.join('、')||'―';
+
+  const imei=document.getElementById('imei').value.trim()||'―';
+  const osType=document.getElementById('os-type').value;
+  const osVer=document.getElementById('os-ver').value.trim();
+  const osStr=(osType?osType+' ':'')+(osVer||'')||'―';
+
+  const receiptNum=document.getElementById('receipt-num').textContent;
+  const receiptDt=document.getElementById('receipt-datetime').textContent;
+  const status=document.getElementById('repair-status').value||'受付';
+  const staff=document.getElementById('staff').value.trim()||'―';
+
+  const record={
+    id:'c'+Date.now(),
+    receiptNum, receiptDt,
+    name, address, phone,
+    device:deviceFull, symptoms:symptomsStr,
+    imei, os:osStr, status, staff,
+    savedAt:new Date().toISOString()
+  };
+
+  const list=loadCustomerList();
+  list.unshift(record);
+  saveCustomerListData(list);
+}
+
+function renderCustomerList(){
+  const wrap=document.getElementById('customer-list-wrap');
+  const list=loadCustomerList();
+  const q=(document.getElementById('list-search').value||'').trim().toLowerCase();
+  const filtered=q?list.filter(function(r){
+    return [r.name,r.phone,r.device,r.address,r.symptoms].join(' ').toLowerCase().indexOf(q)>=0;
+  }):list;
+
+  document.getElementById('list-count').textContent=filtered.length+'件';
+
+  if(filtered.length===0){
+    wrap.innerHTML='<div class="note note-info" style="text-align:center">該当するお客様データがありません</div>';
+    return;
+  }
+
+  const statusColors={
+    '受付':'#1a6fbf','修理中':'#b07000','完了・お渡し待ち':'#1a7a4a','お渡し済み':'#888',
+    '修理不可':'#c03030','キャンセル':'#999','部品　発注前':'#6030a0','部品　入荷待ち':'#a06010'
+  };
+
+  wrap.innerHTML=filtered.map(function(r){
+    const sc=statusColors[r.status]||'#888';
+    return '<div class="cust-card">'
+      +'<div class="cust-head">'
+        +'<div><div class="cust-name">'+escapeHtml(r.name)+'</div><div class="cust-date">'+escapeHtml(r.receiptDt||'')+'　No.'+escapeHtml(r.receiptNum||'')+'</div></div>'
+        +'<button class="cust-del" onclick="deleteCustomerRecord(\''+r.id+'\')">✕</button>'
+      +'</div>'
+      +'<div class="cust-row"><span class="k">住所</span><span class="v">'+escapeHtml(r.address)+'</span></div>'
+      +'<div class="cust-row"><span class="k">電話番号</span><span class="v">'+escapeHtml(r.phone)+'</span></div>'
+      +'<div class="cust-row"><span class="k">端末機種</span><span class="v">'+escapeHtml(r.device)+'</span></div>'
+      +'<div class="cust-row"><span class="k">修理内容</span><span class="v">'+escapeHtml(r.symptoms)+'</span></div>'
+      +'<div class="cust-row"><span class="k">IMEI/S/N</span><span class="v">'+escapeHtml(r.imei)+'</span></div>'
+      +'<div class="cust-row"><span class="k">OS</span><span class="v">'+escapeHtml(r.os)+'</span></div>'
+      +'<div class="cust-row"><span class="k">担当</span><span class="v">'+escapeHtml(r.staff)+'　<span class="cust-status-pill" style="background:'+sc+'1a;color:'+sc+'">'+escapeHtml(r.status||'―')+'</span></span></div>'
+    +'</div>';
+  }).join('');
+}
+
+function deleteCustomerRecord(id){
+  if(!confirm('このお客様データを削除しますか？'))return;
+  const list=loadCustomerList().filter(function(r){return r.id!==id;});
+  saveCustomerListData(list);
+  renderCustomerList();
+}
+
+function clearCustomerList(){
+  if(!confirm('お客様一覧を全件削除します。よろしいですか？\\nこの操作は取り消せません。'))return;
+  saveCustomerListData([]);
+  renderCustomerList();
+  showToast('🗑 お客様一覧を全件削除しました');
+}
+
+function exportCustomerListCsv(){
+  const list=loadCustomerList();
+  if(list.length===0){alert('書き出すデータがありません');return;}
+  const headers=['受付日時','受付番号','お客様名','住所','電話番号','端末機種','修理内容','IMEI_S_N','OS','担当','ステータス'];
+  const rows=list.map(function(r){
+    return [r.receiptDt,r.receiptNum,r.name,r.address,r.phone,r.device,r.symptoms,r.imei,r.os,r.staff,r.status]
+      .map(function(v){return '"'+String(v||'').replace(/"/g,'""')+'"';}).join(',');
+  });
+  const csv='\uFEFF'+headers.join(',')+'\n'+rows.join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='customer_list_'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function escapeHtml(str){
+  return String(str==null?'':str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
